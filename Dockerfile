@@ -1,4 +1,4 @@
-FROM rust:bookworm AS build
+FROM rust:trixie AS build
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends pkg-config libssl-dev \
@@ -6,8 +6,9 @@ RUN apt-get update \
 
 WORKDIR /build
 COPY rust-toolchain.toml ./
-RUN rustup show active-toolchain \
-    && cargo install dioxus-cli --version 0.7.10 --locked
+RUN curl -L --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/cargo-bins/cargo-binstall/main/install-from-binstall-release.sh | bash \
+    && cargo binstall dioxus-cli@0.7.10 --no-confirm
+RUN rustup show active-toolchain
 
 COPY Cargo.toml Cargo.lock ./
 COPY crates/ crates/
